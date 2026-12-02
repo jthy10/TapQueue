@@ -227,6 +227,9 @@ public sealed class SsoTests : IAsyncLifetime
         var saved = await _server.Admin.GetFromJsonAsync<SsoSettingsDto>("/api/v1/admin/sso", TapQueueJson.Options);
         Assert.True(saved!.HasSecret);
         Assert.EndsWith("/api/v1/sso/callback", saved.RedirectUri);
+        // Asked from the server itself (as tapqueue-admin does), it's not localhost, which no browser elsewhere can use.
+        Assert.DoesNotContain("localhost", saved.RedirectUri);
+        Assert.DoesNotContain("127.0.0.1", saved.RedirectUri);
         Assert.Equal("example.org", saved.Domain);
 
         Assert.Equal(HttpStatusCode.BadRequest, (await Patch(new(Authority: "http://idp.example.org"))).StatusCode);          // not https

@@ -1,5 +1,6 @@
 using TapQueue.Server.ActiveDirectory;
 using TapQueue.Server.Admins;
+using TapQueue.Server.Config;
 using TapQueue.Server.Data;
 using TapQueue.Server.Sso;
 using TapQueue.Shared.Api;
@@ -26,7 +27,7 @@ public static class SsoApi
 
     public static void MapSsoAdminApi(this RouteGroupBuilder admin)
     {
-        admin.MapGet("/sso", (HttpContext http, SsoStore store) => store.Get().ToDto(RedirectUri(http)));
+        admin.MapGet("/sso", (HttpContext http, SsoStore store, ServerConfig config) => store.Get().ToDto(SuggestedRedirectUri(http, config)));
         admin.MapPatch("/sso", Update);
         admin.MapPost("/sso/test", async (SsoStore store, OidcSignIn oidc, CancellationToken ct) =>
         {
@@ -43,6 +44,36 @@ public static class SsoApi
 
     /// <summary>Where the provider sends people back to: this server, as the browser reached it.</summary>
     private static string RedirectUri(HttpContext http) => $"{http.Request.Scheme}://{http.Request.Host}/api/v1/sso/callback";
+
+    /// <summary>
+    /// The redirect URI to tell an admin to register. Asked from this machine itself (tapqueue-admin on
+    /// the server, which talks to localhost), "localhost" is no address people's browsers can use:
+    /// suggest the server's own name over HTTPS instead, the one PCs reach it by too.
+    /// </summary>
+    internal static string SuggestedRedirectUri(HttpContext http, ServerConfig config)
+    {
+        var host = http.Request.Host.Host.Trim('[', ']');
+        var loopback = host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            || System.Net.IPAddress.TryParse(host, out var address) && System.Net.IPAddress.IsLoopback(address);
+        if (!loopback)
+            return RedirectUri(http);
+        var name = config.Tls.Names.FirstOrDefault(n => !System.Net.IPAddress.TryParse(n, out _)) ?? MachineName();
+        return config.Tls.Enabled && config.Tls.Listen.Split(':').LastOrDefault() is { Length: > 0 } port
+            ? $"https://{name}:{port}/api/v1/sso/callback"
+            : $"http://{name}:{config.Server.Listen.Split(':').LastOrDefault()}/api/v1/sso/callback";
+    }
+
+    private static string MachineName()
+    {
+        try
+        {
+            return System.Net.Dns.GetHostEntry(System.Net.Dns.GetHostName()).HostName;
+        }
+        catch (System.Net.Sockets.SocketException)
+        {
+            return System.Net.Dns.GetHostName();
+        }
+    }
 
     private static string Home(string? target) => target == OidcSignIn.PortalTarget ? "/my/" : "/admin/";
 
