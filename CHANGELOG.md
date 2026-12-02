@@ -27,6 +27,9 @@ breaking changes; they're listed under **Changed** with what to do.
   default-two-sided` or `force-two-sided` was accepted on a queue with `--duplex off` and then
   quietly ignored. Setting one now turns two-sided on for the queue, and turning two-sided off under
   one is refused. A queue saved like that by 0.19 still needs `queues edit <id> --duplex on`.
+- Single sign-on as someone who is a TapQueue account of its own (not from the directory, where
+  one is connected) said they weren't set up in TapQueue. It now says to sign in with their
+  TapQueue password.
 - A card nobody owns, tapped where people may link their own badge, now tells them how (**Link my
   badge** in TapQueue on their PC or the web page) instead of to ask an admin.
 - `tapqueue-admin users password` no longer calls it an admin console password: it's the

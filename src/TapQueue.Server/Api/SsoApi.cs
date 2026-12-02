@@ -103,10 +103,13 @@ public static class SsoApi
         // A local user's name is whatever an admin typed: only the directory's people are who the provider says they are,
         // unless no directory is set up at all and names are all there is.
         var directoryKind = directory.Config();
-        if (user is { FromDirectory: false } && directoryKind.Reachable)
+        if (user is { FromDirectory: false } local && directoryKind.Reachable)
         {
-            logger.LogWarning("Single sign-on as {Name} from {Ip} matched the local user {User}, who isn't from the directory", who.Name, ip, user.Username);
-            user = null;
+            logger.LogWarning("Single sign-on as {Name} from {Ip} matched the local user {User}, who isn't from the directory", who.Name, ip, local.Username);
+            // They are a TapQueue user, just not one the provider can vouch for: say so, rather than that they don't exist.
+            events.Record(EventCategory.SignIn, who.Name, EventLog.User(local.Username),
+                $"{who.Name} signed in with single sign-on from {ip}, which matched {local.Username}, but {local.Username} isn't from the directory, so single sign-on can't sign them in.");
+            return Fail(who.Target, $"{local.Username} is a TapQueue account of its own, not one from your organisation's directory, so it can't use single sign-on. Sign in with its TapQueue password.");
         }
         if (user is null || user.Disabled)
         {

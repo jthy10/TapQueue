@@ -187,6 +187,19 @@ public sealed class SsoTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WithADirectoryALocalUserIsToldToUseTheirPasswordNotThatTheyDontExist()
+    {
+        // Once a directory is connected, only its people are who the provider says they are.
+        (await _server.Admin.PatchAsJsonAsync("/api/v1/admin/directory/config",
+            new { host = "dc.example.org", port = 636, bindDn = "svc@example.org", password = "secret" }, TapQueueJson.Options)).EnsureSuccessStatusCode();
+        using var browser = Browser();
+        var said = await SignIn(browser, "ada@example.org");
+        Assert.Contains("ada is a TapQueue account of its own", said);
+        Assert.DoesNotContain("isn't set up", said);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await ConsoleMe(browser)).StatusCode);
+    }
+
+    [Fact]
     public async Task ASignInOnlyFinishesInTheBrowserThatStartedItAndOnlyOnce()
     {
         using var browser = Browser();
