@@ -81,9 +81,11 @@ What a queue insists on, whatever the PC asked for (console → **Queues** → *
   colour anyway is sent to the printer as monochrome and counted and priced that way.
 - **Two-sided.** `--sides default-two-sided` makes two-sided what people get unless they choose
   one side. `--sides force-two-sided` offers nothing else, and a job that asks for one side is
-  printed on two. Both need the queue to offer two-sided (`--duplex on`).
+  printed on two. Both need the queue to offer two-sided, so setting one turns `--duplex` on; turning
+  `--duplex off` under one is refused until the rule is `--sides any` again.
 - **A longest job.** `--max-pages 50` refuses a job with more pages than that, copies included.
-  The PC shows why, and so does the person's tray. A job whose pages can't be counted is let through.
+  The PC cancels it rather than sending it again, and the person's tray says why. A job whose
+  pages can't be counted is let through.
 
 Rules belong to a queue, not to people: to give students and staff different rules, make a queue
 for each and let [groups](admin-ui.md) decide who may print to which.

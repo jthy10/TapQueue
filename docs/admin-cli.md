@@ -3,11 +3,12 @@
 ```
 tapqueue-admin status                          Server version and a summary of what's set up
 
-tapqueue-admin users                           List users
+tapqueue-admin users                           List users, where each comes from, and who is disabled
 tapqueue-admin users add <username> [--name]   Create a user and print their client token
 tapqueue-admin users reset-token <username>    Issue a new client token
 tapqueue-admin users quota <username> [<pages> day|week|month | none]
                                                Show a user's page limits and usage, or set or remove their own
+tapqueue-admin groups                          List groups, where they come from, and what they may use
 tapqueue-admin groups quota <id> <pages> day|week|month | none
                                                Set or remove a group's page limit
 tapqueue-admin quotas                          Everyone with a page limit and how much they've used
