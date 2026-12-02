@@ -79,6 +79,8 @@ public sealed class StationScreenTests : IAsyncLifetime
         var unknown = await ScreenAsync();
         Assert.Equal(TapOutcome.UnknownBadge, unknown.Outcome);
         Assert.Contains("Badge not recognized", unknown.Message);
+        // People may link their own cards (the default), so it says how rather than "ask an admin".
+        Assert.Contains("Link my badge", unknown.Message);
 
         await TapAsync("04a1b2c3");
         var nothing = await ScreenAsync(unknown.Seq);

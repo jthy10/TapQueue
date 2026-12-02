@@ -81,7 +81,10 @@ public static class StationApi
             logger.LogInformation("Unknown badge {Hint} tapped at station {Station}", BadgeStore.Hint(card), station.Id);
             events.Record(EventCategory.Tap, EventLog.Station(station.Id), EventLog.Station(station.Id),
                 $"Unknown card {BadgeStore.Hint(card)} tapped at station {station.Id}.");
-            return Answer(new StationTapResponse(TapOutcome.UnknownBadge, "Badge not recognized. Ask an admin to link it to your account.", null, []));
+            // Where people may link their own card, say how: "ask an admin" sends them to someone they don't need.
+            return Answer(new StationTapResponse(TapOutcome.UnknownBadge, settings.BadgeSelfEnroll
+                ? "Badge not recognized. To make it yours, choose Link my badge in TapQueue on your PC or the web page, then tap it again."
+                : "Badge not recognized. Ask an admin to link it to your account.", null, []));
         }
 
         if (user.Disabled)
