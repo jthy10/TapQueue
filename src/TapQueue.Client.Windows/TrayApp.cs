@@ -217,9 +217,9 @@ public sealed class TrayApp : ApplicationContext
             _knownJobIds = ids;
             UpdateTooltip();
             _window?.RefreshView();
-            // A tap at a printer that printed nothing, and why: there's nothing at the printer to say so.
+            // Something that didn't print, and why: a tap that printed nothing, a job the printer gave up on, a job the queue refused.
             foreach (var notice in await _notices.NewAsync())
-                Notify("At the printer", notice, ToolTipIcon.Warning);
+                Notify("Didn't print", notice, ToolTipIcon.Warning);
         }
         catch (Exception ex) when (ex is HttpRequestException or TapQueueApiException or TaskCanceledException)
         {

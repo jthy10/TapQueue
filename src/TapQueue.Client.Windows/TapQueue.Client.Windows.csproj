@@ -5,6 +5,8 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>TapQueueClient</AssemblyName>
+    <!-- The exe's file description: what Windows names its notifications and Task Manager lists. -->
+    <AssemblyTitle>TapQueue</AssemblyTitle>
     <RootNamespace>TapQueue.Client.Windows</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <Version>$(TapQueueClientVersion)</Version>

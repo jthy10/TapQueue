@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- The tray's notification when something didn't print is called **Didn't print** instead of
+  **At the printer**: it's also for a job the queue refused when it was printed (too many pages,
+  too much waiting), not only for taps. On Windows, notifications come from **TapQueue** rather
+  than **TapQueueClient**.
+
 ## [0.19.0] - 2026-11-16
 
 ### Added
