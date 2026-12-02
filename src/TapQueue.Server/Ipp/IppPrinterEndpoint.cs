@@ -332,7 +332,7 @@ public sealed class IppPrinterEndpoint(
             {
                 if (jobs.TryTransition(jobId, JobStatus.Receiving, JobStatus.Canceled, "Its owner had too much waiting to print."))
                     spool.Delete(jobId);
-                RefuseForHeldLimit(c, job.Username ?? "?", userId);
+                RefuseForHeldLimit(c, job.Username ?? "?", userId, job.Name);
                 return Refused(c, TooMuchWaiting);
             }
             if (await HoldAsync(jobId, size, c.Queue, c.Http.RequestAborted) is { } tooLong)
@@ -380,7 +380,7 @@ public sealed class IppPrinterEndpoint(
         });
     }
 
-    private void RefuseForHeldLimit(RequestContext c, string username, long? userId = null)
+    private void RefuseForHeldLimit(RequestContext c, string username, long? userId = null, string? jobName = null)
     {
         logger.LogInformation("Refused a job from {User} at {Source}: they have more than {Limit} MB waiting", username, c.Source, settings.HeldMegabytesPerUser);
         // A PC retrying a refused job shouldn't fill the activity log: one line a minute per person.
@@ -390,7 +390,7 @@ public sealed class IppPrinterEndpoint(
                 $"Refused a job from {username}: it would take them past the {settings.HeldMegabytesPerUser} MB one person may have waiting.");
             // The whole document came and was thrown away: tell them, or the print just vanishes.
             if (userId is { } owner)
-                notices.Add(owner, TooMuchWaiting);
+                notices.Add(owner, TooMuchWaiting, c.Queue.Name, jobName);
         }
     }
 
@@ -427,7 +427,7 @@ public sealed class IppPrinterEndpoint(
                 $"Refused \"{arriving.Name}\" from {who}: it has {total} pages, and {queue.Name} takes at most {queue.MaxPages} a job.");
             var message = $"\"{arriving.Name}\" has {total} pages, and {queue.Name} takes at most {queue.MaxPages} in one job. Print it in parts, or fewer copies.";
             if (arriving.UserId is { } owner)
-                notices.Add(owner, message);
+                notices.Add(owner, message, queue.Name, arriving.Name);
             return message;
         }
         var (color, duplex) = PrintMode.Of(template, spool.PathFor(jobId), queue.Color, queue.DefaultsToTwoSided);

@@ -1013,7 +1013,9 @@ public static class TapOutcome
 
 /// <summary>Something the tray app should tell its person, about a tap or a job at a printer (servers from 0.17).</summary>
 /// <param name="Id">Goes up with each one; ask for newer ones with <c>after</c>.</param>
-public sealed record UserNoticeDto(long Id, string Message, int AgeSeconds);
+/// <param name="Queue">For a job a queue refused as it was printed (servers from 0.20): the queue's name, which is the PC's printer name.</param>
+/// <param name="Job">And that job's name, so the PC can take its failed copy out of its own print queue.</param>
+public sealed record UserNoticeDto(long Id, string Message, int AgeSeconds, string? Queue = null, string? Job = null);
 
 /// <summary>What a station's screen shows: the printer's state, and the last tap if there was one.</summary>
 /// <param name="PrinterProblem">What's wrong with the printer in a few words ("paper jam"), when it can't print.</param>

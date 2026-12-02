@@ -15,12 +15,13 @@ public sealed class UserNotices
     private const int MostPerUser = 20;
     private static readonly TimeSpan RepeatWindow = TimeSpan.FromMinutes(1);
 
-    private sealed record Notice(long Id, DateTimeOffset At, string Message);
+    private sealed record Notice(long Id, DateTimeOffset At, string Message, string? Queue, string? Job);
 
     private readonly ConcurrentDictionary<long, List<Notice>> _notices = new();
     private long _lastId = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-    public void Add(long userId, string message)
+    /// <param name="queue">For a job refused as it was printed: the queue's name, and <paramref name="job"/> the job's, so the PC can clear its failed copy.</param>
+    public void Add(long userId, string message, string? queue = null, string? job = null)
     {
         var list = _notices.GetOrAdd(userId, _ => []);
         lock (list)
@@ -32,7 +33,7 @@ public sealed class UserNotices
                 return;
             if (list.Count >= MostPerUser)
                 list.RemoveAt(0);
-            list.Add(new Notice(Interlocked.Increment(ref _lastId), now, message));
+            list.Add(new Notice(Interlocked.Increment(ref _lastId), now, message, queue, job));
         }
     }
 
@@ -44,6 +45,6 @@ public sealed class UserNotices
         var now = DateTimeOffset.UtcNow;
         lock (list)
             return list.Where(n => n.Id > after && n.At >= now - KeptFor)
-                .Select(n => new UserNoticeDto(n.Id, n.Message, (int)(now - n.At).TotalSeconds)).ToList();
+                .Select(n => new UserNoticeDto(n.Id, n.Message, (int)(now - n.At).TotalSeconds, n.Queue, n.Job)).ToList();
     }
 }

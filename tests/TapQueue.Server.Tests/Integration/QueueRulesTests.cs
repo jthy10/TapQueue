@@ -124,6 +124,8 @@ public sealed class QueueRulesTests : IAsyncLifetime
         Assert.Equal(IppStatus.ClientErrorAttributesOrValuesNotSupported, (await _server.PrintAsync("thesis", ThreePages, copies: 2)).Code);
         var notice = Assert.Single((await alice.GetFromJsonAsync<List<UserNoticeDto>>("/api/v1/me/notices", TapQueueJson.Options))!);
         Assert.Contains("takes at most 5 in one job", notice.Message);
+        // Which queue and job, so the PC can take its failed copy out of its own print queue.
+        Assert.Equal(("thesis", (await Queue(new UpdateQueueRequest())).Name), (notice.Job, notice.Queue));
 
         var fits = await _server.PrintAsync("memo", ThreePages);
         Assert.Equal(IppStatus.Ok, fits.Code);
