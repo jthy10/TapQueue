@@ -40,6 +40,11 @@ printer's reader becomes yours ([release stations](release-station.md#people-lin
 Where printing is [paid for](accounting.md), the menu shows your balance, and a release says what
 it cost.
 
+When something doesn't print (a tap with nothing waiting, a printer giving up, a job its queue
+refused), the tray says why. Windows doesn't keep those notifications, so **Didn't print (n)…** in
+the menu lists the last few. A job the queue refused as you printed it is also taken out of your
+Windows print queue, where Windows would otherwise leave it marked Error.
+
 If a TapQueue printer goes missing or stops working, or the tray app is out of sorts, choose
 **Refresh TapQueue** in the tray menu. The TapQueue service checks with the server straight away,
 then removes and adds each TapQueue printer again; the tray app then starts afresh, signs in again

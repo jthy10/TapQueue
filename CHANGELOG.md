@@ -16,6 +16,12 @@ breaking changes; they're listed under **Changed** with what to do.
   members and what it may use. `tapqueue-admin users` shows where each person comes from and who
   is disabled, and why.
 
+### Changed
+- A notice that a job was refused as it was printed says which queue and job, so the Windows tray
+  (clients from 0.20) can take its failed copy out of the person's print queue.
+- `tapqueue-admin sso`, run on the server, suggests the redirect URI by the server's own name over
+  HTTPS instead of `localhost`, which no browser elsewhere can use.
+
 ### Fixed
 - **A job refused for its length printed over and over.** A job longer than its queue's
   `--max-pages`, one too big, or one that took its owner past the space one person may have

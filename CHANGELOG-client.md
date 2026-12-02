@@ -10,6 +10,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Windows: a job TapQueue refused is taken out of the person's print queue.** Windows kept a job
+  the server refused when it was printed (too many pages for its queue, too much waiting) in the
+  person's own print queue, marked Error, until they deleted it. The tray now removes it when it
+  says why the job didn't print (servers from 0.20).
+- **Windows: what didn't print stays in the tray menu.** Windows doesn't keep a tray app's
+  notifications in its notification centre, and drops them under Do Not Disturb, so the menu now
+  has **Didn't print (n)…** with the last few, for eight hours. Clicking the notification opens
+  them too.
+
 ### Changed
 - The tray's notification when something didn't print is called **Didn't print** instead of
   **At the printer**: it's also for a job the queue refused when it was printed (too many pages,
