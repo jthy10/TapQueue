@@ -43,6 +43,14 @@ public sealed class TrayApp : ApplicationContext
     private MyAccountDto? _account;
     private string? _lastError;
     private PrintersAndQueueForm? _window;
+    /// <summary>
+    /// What didn't print lately, newest last. Windows doesn't keep a tray app's notifications in its
+    /// notification centre, and drops them altogether under Do Not Disturb, so the menu keeps them.
+    /// </summary>
+    private readonly List<(DateTime At, string Message)> _recentNotices = [];
+    private const int RecentNoticesKept = 5;
+    private static readonly TimeSpan RecentNoticesFor = TimeSpan.FromHours(8);
+    private bool _lastBalloonWasNotice;
     private SignInForm? _signInForm;
 
     /// <param name="start">The command line, and what the tray app this one replaced had to say (<see cref="RestartArgs"/>).</param>
@@ -71,6 +79,7 @@ public sealed class TrayApp : ApplicationContext
         _tray.BalloonTipClicked += (_, _) =>
         {
             if (_needsSignIn) ShowSignInForm();
+            else if (_lastBalloonWasNotice) ShowRecentNotices();
         };
 
         _pollTimer.Tick += async (_, _) => await PollAsync();
@@ -218,8 +227,17 @@ public sealed class TrayApp : ApplicationContext
             UpdateTooltip();
             _window?.RefreshView();
             // Something that didn't print, and why: a tap that printed nothing, a job the printer gave up on, a job the queue refused.
-            foreach (var notice in await _notices.NewAsync())
-                Notify("Didn't print", notice, ToolTipIcon.Warning);
+            foreach (var notice in await _notices.NewNoticesAsync())
+            {
+                // A job its queue refused is still in this person's Windows queue, marked Error: take it out.
+                if (notice is { Queue: { } printer, Job: { } document })
+                    FailedPrintJobs.Remove(printer, document, TimeSpan.FromSeconds(notice.AgeSeconds) + TimeSpan.FromMinutes(2));
+                _recentNotices.Add((DateTime.Now, notice.Message));
+                if (_recentNotices.Count > RecentNoticesKept)
+                    _recentNotices.RemoveAt(0);
+                Notify("Didn't print", notice.Message, ToolTipIcon.Warning);
+                _lastBalloonWasNotice = true;
+            }
         }
         catch (Exception ex) when (ex is HttpRequestException or TapQueueApiException or TaskCanceledException)
         {
@@ -505,6 +523,9 @@ public sealed class TrayApp : ApplicationContext
             linkBadge.DropDownItems.Add(printer.Name, null, async (_, _) => await LinkBadgeAsync(printer));
         menu.Items.Add(linkBadge);
         menu.Items.Add("View printers and queue…", null, (_, _) => ShowWindow(queue: false));
+        _recentNotices.RemoveAll(n => n.At < DateTime.Now - RecentNoticesFor);
+        if (_recentNotices.Count > 0)
+            menu.Items.Add($"Didn't print ({_recentNotices.Count})…", null, (_, _) => ShowRecentNotices());
         if (!_connected && !_needsSignIn)
             menu.Items.Add(_signedOut ? "Sign in again" : "Retry connection", null, async (_, _) => await ConnectAsync());
         menu.Items.Add(new ToolStripSeparator());
@@ -555,8 +576,18 @@ public sealed class TrayApp : ApplicationContext
         _window.Show();
     }
 
-    private void Notify(string title, string text, ToolTipIcon icon = ToolTipIcon.Info) =>
+    private void Notify(string title, string text, ToolTipIcon icon = ToolTipIcon.Info)
+    {
+        _lastBalloonWasNotice = false;
         _tray.ShowBalloonTip(5000, title, text, icon);
+    }
+
+    private void ShowRecentNotices()
+    {
+        var lines = _recentNotices.AsEnumerable().Reverse().Select(n => $"{n.At:t}  {n.Message}");
+        MessageBox.Show(string.Join(Environment.NewLine + Environment.NewLine, lines), "TapQueue: didn't print",
+            MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
 
     /// <summary>", for $0.35" when the released jobs cost something.</summary>
     private string Spent(ReleaseResponse response) =>

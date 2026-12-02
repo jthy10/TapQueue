@@ -17,8 +17,12 @@ public sealed class TapNotices(Func<long, CancellationToken, Task<List<UserNotic
     private bool _asked;
     private bool _unsupported;
 
-    /// <summary>The notices to show now, oldest first.</summary>
-    public async Task<IReadOnlyList<string>> NewAsync(CancellationToken ct = default)
+    /// <summary>The messages to show now, oldest first.</summary>
+    public async Task<IReadOnlyList<string>> NewAsync(CancellationToken ct = default) =>
+        (await NewNoticesAsync(ct)).Select(n => n.Message).ToList();
+
+    /// <summary>The notices to show now, oldest first, with the refused job each is about where it's about one.</summary>
+    public async Task<IReadOnlyList<UserNoticeDto>> NewNoticesAsync(CancellationToken ct = default)
     {
         if (_unsupported)
             return [];
@@ -27,7 +31,7 @@ public sealed class TapNotices(Func<long, CancellationToken, Task<List<UserNotic
             _unsupported = true;
             return [];
         }
-        var fresh = notices.Where(n => n.Id > _after && (_asked || n.AgeSeconds <= FreshSeconds)).Select(n => n.Message).ToList();
+        var fresh = notices.Where(n => n.Id > _after && (_asked || n.AgeSeconds <= FreshSeconds)).ToList();
         _asked = true;
         if (notices.Count > 0)
             _after = Math.Max(_after, notices.Max(n => n.Id));
