@@ -67,8 +67,10 @@ public sealed class ServerControlTests : IAsyncLifetime
         "%PDF-1.4 test"u8.CopyTo(document);
 
         Assert.Equal(Ipp.IppStatus.Ok, (await _server.PrintAsync("first.pdf", document)).Code);
-        // It doesn't fit beside the first, and from then on they're told before sending anything.
-        Assert.Equal(Ipp.IppStatus.ClientErrorNotPossible, (await _server.PrintAsync("second.pdf", document)).Code);
+        // It doesn't fit beside the first. Canceled, not "not possible": CUPS sends a job refused that way
+        // again at once, for ever. And they're told, since the print is gone.
+        Assert.Equal(Ipp.IppStatus.ClientErrorAttributesOrValuesNotSupported, (await _server.PrintAsync("second.pdf", document)).Code);
+        Assert.Contains("too much waiting", Assert.Single((await alice.GetFromJsonAsync<List<UserNoticeDto>>("/api/v1/me/notices", TapQueueJson.Options))!).Message);
         var held = Assert.Single((await alice.GetFromJsonAsync<List<JobDto>>("/api/v1/me/jobs", TapQueueJson.Options))!);
         Assert.Equal("first.pdf", held.Name);
         Assert.Single(Directory.GetFiles(Path.Combine(info.DataDir, "spool")));

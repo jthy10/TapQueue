@@ -389,9 +389,13 @@ public static class AdminApi
 
         if (QueueRulesProblem(request.SidesPolicy, request.MaxPages, request.DirectPrinterId, printerStore, out var direct) is { } rules)
             return rules;
+        // Asking for two-sided printing means the queue offers it; saying both is a mistake to point out.
+        var twoSided = request.SidesPolicy is { } sides && sides != SidesPolicy.Any;
+        if (twoSided && request.Duplex == false)
+            return Results.BadRequest(new ErrorResponse(TwoSidedNeedsDuplex));
 
         var queue = queues.Create(new QueueRecord(id!, name, Clean(request.Description) ?? QueueRecord.DefaultDescription,
-            Clean(request.Location) ?? "", request.Color ?? false, request.Duplex ?? false, Clean(request.DefaultMedia) ?? QueueRecord.Letter,
+            Clean(request.Location) ?? "", request.Color ?? false, request.Duplex ?? twoSided, Clean(request.DefaultMedia) ?? QueueRecord.Letter,
             request.SidesPolicy ?? SidesPolicy.Any, request.MaxPages ?? 0, direct));
         events.Admin(EventLog.Queue(queue.Id), $"Added queue \"{queue.Name}\" ({queue.Id}){(direct is null ? "" : $", printing straight to {direct}")}.");
         return Results.Ok(ToAdminDto(queue));
@@ -405,6 +409,13 @@ public static class AdminApi
             return problem;
         if (QueueRulesProblem(request.SidesPolicy, request.MaxPages, request.DirectPrinterId, printerStore, out var direct) is { } rules)
             return rules;
+        // A two-sided rule only means anything on a queue that offers two-sided: asking for one turns that
+        // on, unless the same request turns it off. Turning it off under a rule that's staying is refused,
+        // rather than leaving a rule that silently does nothing.
+        var sidesAfter = request.SidesPolicy ?? queue.SidesPolicy;
+        var duplexAfter = request.Duplex ?? (request.SidesPolicy is { } asked && asked != SidesPolicy.Any || queue.Duplex);
+        if (sidesAfter != SidesPolicy.Any && !duplexAfter)
+            return Results.BadRequest(new ErrorResponse(TwoSidedNeedsDuplex));
         var before = queue;
         queue = queues.Update(queue with
         {
@@ -412,7 +423,7 @@ public static class AdminApi
             Description = request.Description?.Trim() ?? queue.Description,
             Location = request.Location?.Trim() ?? queue.Location,
             Color = request.Color ?? queue.Color,
-            Duplex = request.Duplex ?? queue.Duplex,
+            Duplex = duplexAfter,
             DefaultMedia = Clean(request.DefaultMedia) ?? queue.DefaultMedia,
             SidesPolicy = request.SidesPolicy ?? queue.SidesPolicy,
             MaxPages = request.MaxPages ?? queue.MaxPages,
@@ -420,6 +431,8 @@ public static class AdminApi
             DirectPrinterId = request.DirectPrinterId is null ? queue.DirectPrinterId : direct,
         })!;
         var changes = new List<string>();
+        if (queue.Duplex != before.Duplex)
+            changes.Add(queue.Duplex ? "offers two-sided" : "one-sided only");
         if (queue.SidesPolicy != before.SidesPolicy)
             changes.Add(queue.SidesPolicy switch
             {
@@ -434,6 +447,9 @@ public static class AdminApi
         events.Admin(EventLog.Queue(queue.Id), $"Changed queue \"{queue.Name}\" ({queue.Id}){(changes.Count > 0 ? ": " + string.Join("; ", changes) : "")}.");
         return Results.Ok(ToAdminDto(queue));
     }
+
+    private const string TwoSidedNeedsDuplex =
+        "A queue that prints on both sides has to offer two-sided (duplex on). Set the sides rule to any first to make it one-sided.";
 
     /// <summary>The most a queue name may be: CUPS takes printer names up to 127 characters.</summary>
     private const int MaxQueueNameLength = 127;

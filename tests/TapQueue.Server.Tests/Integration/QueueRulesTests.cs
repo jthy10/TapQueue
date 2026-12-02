@@ -116,9 +116,12 @@ public sealed class QueueRulesTests : IAsyncLifetime
         Assert.Equal(5, (await Queue(new UpdateQueueRequest(MaxPages: 5))).MaxPages);
 
         var tooLong = await _server.PrintAsync("thesis", ThreePages, copies: 2);
-        Assert.Equal(IppStatus.ClientErrorNotPossible, tooLong.Code);
+        // A status CUPS cancels the job on: after client-error-not-possible it sends it again at once, for ever.
+        Assert.Equal(IppStatus.ClientErrorAttributesOrValuesNotSupported, tooLong.Code);
         Assert.Contains("has 6 pages", tooLong.OperationString("status-message"));
         Assert.Equal(JobStatus.Canceled, Assert.Single(await Jobs(alice)).Status);
+        // A PC that sends it again anyway doesn't give them a second notice.
+        Assert.Equal(IppStatus.ClientErrorAttributesOrValuesNotSupported, (await _server.PrintAsync("thesis", ThreePages, copies: 2)).Code);
         var notice = Assert.Single((await alice.GetFromJsonAsync<List<UserNoticeDto>>("/api/v1/me/notices", TapQueueJson.Options))!);
         Assert.Contains("takes at most 5 in one job", notice.Message);
 
@@ -189,5 +192,29 @@ public sealed class QueueRulesTests : IAsyncLifetime
             new CreateQueueRequest("lab", "Lab printer", Duplex: true, SidesPolicy: SidesPolicy.ForceTwoSided, MaxPages: 50, DirectPrinterId: "OFFICE"), TapQueueJson.Options);
         var lab = await TestServer.ReadAsync<QueueAdminDto>(made);
         Assert.Equal((SidesPolicy.ForceTwoSided, 50, TestServer.PrinterId), (lab.SidesPolicy, lab.MaxPages, lab.DirectPrinterId));
+    }
+
+    [Fact]
+    public async Task ATwoSidedRuleNeedsTheQueueToOfferTwoSided()
+    {
+        Task<HttpResponseMessage> Patch(UpdateQueueRequest request) =>
+            _server.Admin.PatchAsJsonAsync($"/api/v1/admin/queues/{TestServer.QueueId}", request, TapQueueJson.Options);
+        Assert.False((await Queue(new UpdateQueueRequest(Duplex: false))).Duplex);
+
+        // Asking for the rule turns two-sided on, rather than leaving a rule that does nothing.
+        var forced = await Queue(new UpdateQueueRequest(SidesPolicy: SidesPolicy.ForceTwoSided));
+        Assert.Equal((SidesPolicy.ForceTwoSided, true), (forced.SidesPolicy, forced.Duplex));
+        // Turning two-sided off under it, or asking for both at once, is refused.
+        Assert.Equal(HttpStatusCode.BadRequest, (await Patch(new(Duplex: false))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Patch(new(Duplex: false, SidesPolicy: SidesPolicy.DefaultTwoSided))).StatusCode);
+        var oneSided = await Queue(new UpdateQueueRequest(Duplex: false, SidesPolicy: SidesPolicy.Any));
+        Assert.Equal((SidesPolicy.Any, false), (oneSided.SidesPolicy, oneSided.Duplex));
+
+        var refused = await _server.Admin.PostAsJsonAsync("/api/v1/admin/queues",
+            new CreateQueueRequest("both", "Both sides", Duplex: false, SidesPolicy: SidesPolicy.DefaultTwoSided), TapQueueJson.Options);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        var made = await TestServer.ReadAsync<QueueAdminDto>(await _server.Admin.PostAsJsonAsync("/api/v1/admin/queues",
+            new CreateQueueRequest("both", "Both sides", SidesPolicy: SidesPolicy.DefaultTwoSided), TapQueueJson.Options));
+        Assert.True(made.Duplex);
     }
 }

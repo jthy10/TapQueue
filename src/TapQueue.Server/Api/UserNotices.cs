@@ -13,6 +13,7 @@ public sealed class UserNotices
 {
     public static readonly TimeSpan KeptFor = TimeSpan.FromMinutes(10);
     private const int MostPerUser = 20;
+    private static readonly TimeSpan RepeatWindow = TimeSpan.FromMinutes(1);
 
     private sealed record Notice(long Id, DateTimeOffset At, string Message);
 
@@ -24,10 +25,14 @@ public sealed class UserNotices
         var list = _notices.GetOrAdd(userId, _ => []);
         lock (list)
         {
-            list.RemoveAll(n => n.At < DateTimeOffset.UtcNow - KeptFor);
+            var now = DateTimeOffset.UtcNow;
+            list.RemoveAll(n => n.At < now - KeptFor);
+            // The same thing again within a minute (a PC sending a refused job over and over) is one notice.
+            if (list.Any(n => n.Message == message && n.At > now - RepeatWindow))
+                return;
             if (list.Count >= MostPerUser)
                 list.RemoveAt(0);
-            list.Add(new Notice(Interlocked.Increment(ref _lastId), DateTimeOffset.UtcNow, message));
+            list.Add(new Notice(Interlocked.Increment(ref _lastId), now, message));
         }
     }
 

@@ -173,7 +173,7 @@ public sealed class IppPrinterEndpoint(
             if (jobs.TryTransition(job.Id, JobStatus.Receiving, JobStatus.Canceled, "The document is too big."))
                 spool.Delete(job.Id);
             logger.LogWarning("Job {JobId} from {Source} canceled: it grew past {Limit} MB", job.Id, c.Source, ServerApp.MaxJobBytes / 1024 / 1024);
-            return IppMessage.CreateResponse(c.Request, IppStatus.ClientErrorNotPossible, "The document is too big");
+            return Refused(c, "The document is too big");
         }
         if (lastDocument.Value && await HoldAsync(c, job.Id, size) is { } tooMuch)
             return tooMuch;
@@ -332,13 +332,13 @@ public sealed class IppPrinterEndpoint(
             {
                 if (jobs.TryTransition(jobId, JobStatus.Receiving, JobStatus.Canceled, "Its owner had too much waiting to print."))
                     spool.Delete(jobId);
-                RefuseForHeldLimit(c, job.Username ?? "?");
-                return IppMessage.CreateResponse(c.Request, IppStatus.ClientErrorNotPossible, TooMuchWaiting);
+                RefuseForHeldLimit(c, job.Username ?? "?", userId);
+                return Refused(c, TooMuchWaiting);
             }
             if (await HoldAsync(jobId, size, c.Queue, c.Http.RequestAborted) is { } tooLong)
             {
                 logger.LogInformation("Refused job {JobId} from {Source}: {Why}", jobId, c.Source, tooLong);
-                return IppMessage.CreateResponse(c.Request, IppStatus.ClientErrorNotPossible, tooLong);
+                return Refused(c, tooLong);
             }
         }
         finally
@@ -380,14 +380,28 @@ public sealed class IppPrinterEndpoint(
         });
     }
 
-    private void RefuseForHeldLimit(RequestContext c, string username)
+    private void RefuseForHeldLimit(RequestContext c, string username, long? userId = null)
     {
         logger.LogInformation("Refused a job from {User} at {Source}: they have more than {Limit} MB waiting", username, c.Source, settings.HeldMegabytesPerUser);
         // A PC retrying a refused job shouldn't fill the activity log: one line a minute per person.
         if (_unownedRefusals.ShouldRecord($"held-limit:{username}"))
+        {
             events.Record(EventCategory.Job, username, EventLog.User(username),
                 $"Refused a job from {username}: it would take them past the {settings.HeldMegabytesPerUser} MB one person may have waiting.");
+            // The whole document came and was thrown away: tell them, or the print just vanishes.
+            if (userId is { } owner)
+                notices.Add(owner, TooMuchWaiting);
+        }
     }
+
+    /// <summary>
+    /// A job canceled once its document arrived, for a reason sending it again won't change (too many
+    /// pages, too big, too much waiting). Not client-error-not-possible: after Send-Document, CUPS's ipp
+    /// backend answers that by sending the whole job again at once, and goes on doing so for ever.
+    /// client-error-attributes-or-values-not-supported makes CUPS cancel the job, and Windows fail it.
+    /// </summary>
+    private static IppMessage Refused(RequestContext c, string why) =>
+        IppMessage.CreateResponse(c.Request, IppStatus.ClientErrorAttributesOrValuesNotSupported, why);
 
     /// <summary>
     /// The whole document is here: count its pages, note how it's to print, and hold it for its owner.

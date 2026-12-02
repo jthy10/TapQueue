@@ -63,6 +63,7 @@ public static class IppStatus
     public const short ClientErrorNotPossible = 0x0404;
     public const short ClientErrorNotFound = 0x0406;
     public const short ClientErrorDocumentFormatNotSupported = 0x040A;
+    public const short ClientErrorAttributesOrValuesNotSupported = 0x040B;
     public const short ServerErrorInternal = 0x0500;
     public const short ServerErrorOperationNotSupported = 0x0501;
     public const short ServerErrorVersionNotSupported = 0x0503;
