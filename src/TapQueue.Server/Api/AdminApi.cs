@@ -449,7 +449,7 @@ public static class AdminApi
     }
 
     private const string TwoSidedNeedsDuplex =
-        "A queue that prints on both sides has to offer two-sided (duplex on). Set the sides rule to any first to make it one-sided.";
+        "A queue that prints on both sides has to offer two-sided: turn duplex on, or set the sides rule to any to make it one-sided.";
 
     /// <summary>The most a queue name may be: CUPS takes printer names up to 127 characters.</summary>
     private const int MaxQueueNameLength = 127;
