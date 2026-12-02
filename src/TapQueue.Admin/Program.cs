@@ -18,6 +18,7 @@ const string Usage = """
       tapqueue-admin users quota <username> <pages> day|week|month
                                                      Give a user their own page limit (overrides their groups')
       tapqueue-admin users quota <username> none     Remove it, so their groups' limits apply
+      tapqueue-admin groups                          List groups, where they come from, and what they may use
       tapqueue-admin groups quota <group-id> <pages> day|week|month
                                                      Limit a group's members (the most generous group counts)
       tapqueue-admin groups quota <group-id> none    Remove a group's limit
@@ -260,6 +261,7 @@ try
         ("users", "balance") when positional.Count == 3 => await ShowBalance(positional[2]),
         ("users", "balance") when positional.Count == 4 => await AdjustBalance($"users/{Uri.EscapeDataString(positional[2])}/balance", positional[3], options.GetValueOrDefault("--note"), group: false),
         ("users", "unrestricted") when positional.Count == 4 && positional[3] is "on" or "off" => await SetUnrestricted(positional[2], positional[3] == "on"),
+        ("groups", null) => await ListGroups(),
         ("groups", "balance") when positional.Count == 4 => await AdjustBalance($"groups/{Uri.EscapeDataString(positional[2])}/balance", positional[3], options.GetValueOrDefault("--note"), group: true),
         ("users", "quota") when positional.Count == 3 => await ShowUserQuota(positional[2]),
         ("users", "quota") when positional.Count is 4 or 5 => await SetQuota("users", positional[2], positional.Skip(3).ToList()),
@@ -369,9 +371,25 @@ static string Plural(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s
 
 async Task<int> ListUsers()
 {
-    var users = await Get<List<UserDto>>("users");
+    var users = await Get<List<UserAdminDto>>("users");
     if (users is null) return 1;
-    Table(["ID", "USERNAME", "NAME"], users.Select(u => new[] { u.Id.ToString(), u.Username, u.DisplayName }));
+    Table(["ID", "USERNAME", "NAME", "FROM", "STATUS"], users.Select(u => new[]
+    {
+        u.Id.ToString(), u.Username, u.DisplayName, u.Source == "local" ? "local" : "directory",
+        u.DisabledAt is null ? "" : u.DisabledBy == "directory" ? $"disabled ({u.DirectoryState ?? "directory"})" : "disabled",
+    }));
+    return 0;
+}
+
+async Task<int> ListGroups()
+{
+    var groups = await Get<List<GroupDto>>("groups");
+    if (groups is null) return 1;
+    Table(["ID", "NAME", "FROM", "MEMBERS", "QUEUES", "PRINTERS"], groups.Select(g => new[]
+    {
+        g.Id, g.Name, g.Source == "local" ? "local" : "directory", g.MemberCount.ToString(),
+        g.AllQueues ? "all" : string.Join(", ", g.QueueIds), g.AllPrinters ? "all" : string.Join(", ", g.PrinterIds),
+    }));
     return 0;
 }
 
@@ -398,7 +416,7 @@ async Task<int> SetPassword(string username, bool clear)
     string? password = null;
     if (!clear)
     {
-        password = ReadSecret($"New admin console password for {username}: ");
+        password = ReadSecret($"New TapQueue password for {username} (web page, tray and console): ");
         if (ReadSecret("Again: ") != password)
         {
             Console.Error.WriteLine("The passwords don't match.");
@@ -411,7 +429,7 @@ async Task<int> SetPassword(string username, bool clear)
         await PrintError(response);
         return 1;
     }
-    Console.WriteLine(clear ? $"Removed {username}'s password." : $"Set {username}'s password. They're signed out of the console everywhere.");
+    Console.WriteLine(clear ? $"Removed {username}'s password." : $"Set {username}'s password. They're signed out of the console and the web page everywhere.");
     return 0;
 }
 
