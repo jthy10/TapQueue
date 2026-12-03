@@ -11,6 +11,8 @@ breaking changes; they're listed under **Changed** with what to do.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-02
+
 ### Added
 - `tapqueue-admin groups` lists the groups, where each comes from (TapQueue or the directory), its
   members and what it may use. `tapqueue-admin users` shows where each person comes from and who
@@ -613,7 +615,8 @@ First working version.
   readers. A tap releases the user's held jobs to the station's printer.
 - Badge enrollment by an admin (`badges add --last-tap`).
 
-[Unreleased]: https://github.com/jthy10/TapQueue/compare/server-v0.19.0...HEAD
+[Unreleased]: https://github.com/jthy10/TapQueue/compare/server-v0.20.0...HEAD
+[0.20.0]: https://github.com/jthy10/TapQueue/compare/server-v0.19.0...server-v0.20.0
 [0.19.0]: https://github.com/jthy10/TapQueue/compare/server-v0.18.0...server-v0.19.0
 [0.18.0]: https://github.com/jthy10/TapQueue/compare/server-v0.17.0...server-v0.18.0
 [0.17.0]: https://github.com/jthy10/TapQueue/compare/server-v0.16.0...server-v0.17.0
