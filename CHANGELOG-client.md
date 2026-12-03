@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-02
+
 ### Added
 - **Windows: a job TapQueue refused is taken out of the person's print queue.** Windows kept a job
   the server refused when it was printed (too many pages for its queue, too much waiting) in the
@@ -218,7 +220,8 @@ number says what a site runs. This one is 0.17.0; there is no client 0.11 to 0.1
 First working version: a tray app configured by a file that signs in, adds the printer, and shows
 and releases held jobs.
 
-[Unreleased]: https://github.com/jthy10/TapQueue/compare/client-v0.19.0...HEAD
+[Unreleased]: https://github.com/jthy10/TapQueue/compare/client-v0.20.0...HEAD
+[0.20.0]: https://github.com/jthy10/TapQueue/compare/client-v0.19.0...client-v0.20.0
 [0.19.0]: https://github.com/jthy10/TapQueue/compare/client-v0.18.0...client-v0.19.0
 [0.18.0]: https://github.com/jthy10/TapQueue/compare/client-v0.17.0...client-v0.18.0
 [0.17.0]: https://github.com/jthy10/TapQueue/compare/client-v0.10.0...client-v0.17.0
