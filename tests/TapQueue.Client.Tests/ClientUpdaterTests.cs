@@ -4,6 +4,8 @@ using TapQueue.Shared.Api;
 
 namespace TapQueue.Client.Tests;
 
+/// <remarks>Shares a collection with <see cref="ReleaseSignatureTests"/>: both download to the same file next to the running program.</remarks>
+[Collection("Client updater")]
 public sealed class ClientUpdaterTests
 {
     /// <summary>Fails the test if the updater tries to download anything.</summary>

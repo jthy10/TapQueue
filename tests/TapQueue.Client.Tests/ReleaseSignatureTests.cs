@@ -11,6 +11,7 @@ namespace TapQueue.Client.Tests;
 /// check that themselves, so a signed build installs without anyone reaching GitHub and a server
 /// can't hand out a program of its own.
 /// </summary>
+[Collection("Client updater")]
 public sealed class ReleaseSignatureTests
 {
     private static readonly string Sha = new('a', 64);
