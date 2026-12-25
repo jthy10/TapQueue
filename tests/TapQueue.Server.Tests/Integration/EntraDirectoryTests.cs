@@ -88,14 +88,14 @@ public sealed class EntraDirectoryTests : IAsyncLifetime
     private readonly FakeGraph _graph = new();
     private TestServer _server = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _server = await TestServer.StartAsync(configureServices: services => services.AddSingleton(new OutboundHttp { Handler = () => _graph }));
         await TestServer.ReadAsync<DirectoryStatusDto>(await Config(new UpdateDirectoryConfigRequest(Kind: DirectoryKind.Entra, TenantId: "example.org",
             ClientId: "app-id", Password: "the-secret", BadgeAttribute: "employeeId")));
     }
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private Task<HttpResponseMessage> Config(UpdateDirectoryConfigRequest request) =>
         _server.Admin.PatchAsJsonAsync("/api/v1/admin/directory/config", request, TapQueueJson.Options);

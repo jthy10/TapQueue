@@ -32,10 +32,10 @@ public sealed class NotificationTests : IAsyncLifetime
     private readonly Outbox _outbox = new();
     private TestServer _server = null!;
 
-    public async Task InitializeAsync() =>
+    public async ValueTask InitializeAsync() =>
         _server = await TestServer.StartAsync(configureServices: services => services.AddSingleton<IMailSender>(_outbox));
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task<HttpResponseMessage> Patch(UpdateNotificationConfigRequest request) =>
         await _server.Admin.PatchAsJsonAsync(Url, request, TapQueueJson.Options);

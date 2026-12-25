@@ -13,9 +13,9 @@ public sealed class ClientUpdateTests : IAsyncLifetime
     private static readonly byte[] Exe = Encoding.ASCII.GetBytes("MZ pretend TapQueueClient.exe");
     private TestServer _server = null!;
 
-    public async Task InitializeAsync() => _server = await TestServer.StartAsync();
+    public async ValueTask InitializeAsync() => _server = await TestServer.StartAsync();
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private Task<ClientBuildDto> PublishAsync(string version, byte[] exe, string? platform = null) =>
         _server.PublishClientAsync(version, exe, platform ?? ClientPlatform.Windows);

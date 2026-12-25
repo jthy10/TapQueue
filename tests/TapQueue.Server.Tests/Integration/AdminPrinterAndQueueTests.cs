@@ -11,8 +11,8 @@ public sealed class AdminPrinterAndQueueTests : IAsyncLifetime
 {
     private TestServer _server = null!;
 
-    public async Task InitializeAsync() => _server = await TestServer.StartAsync();
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask InitializeAsync() => _server = await TestServer.StartAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private Task<HttpResponseMessage> Patch<T>(string path, T body) =>
         _server.Admin.PatchAsJsonAsync(path, body, TapQueueJson.Options);

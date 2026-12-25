@@ -13,14 +13,14 @@ public sealed class PrinterCapabilityTests : IAsyncLifetime
     private static readonly byte[] ThreePages = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "three-pages.pdf"));
     private TestServer _server = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _server = await TestServer.StartAsync();
         (await _server.Admin.PatchAsJsonAsync($"/api/v1/admin/queues/{TestServer.QueueId}", new UpdateQueueRequest(Color: true, Duplex: true), TapQueueJson.Options))
             .EnsureSuccessStatusCode();
     }
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task ProbeAsync()
     {

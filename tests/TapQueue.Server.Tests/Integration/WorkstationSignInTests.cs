@@ -15,13 +15,13 @@ public sealed class WorkstationSignInTests : IAsyncLifetime
     private TestServer _server = null!;
     private string _enrollmentCode = "";
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _server = await TestServer.StartAsync();
         await TestServer.ReadAsync<UserTokenResponse>(await _server.Admin.PostAsJsonAsync("/api/v1/admin/users", new CreateUserRequest("alice", "Alice Anders"), TapQueueJson.Options));
     }
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private Task<HttpResponseMessage> SetMode(string mode) =>
         _server.Admin.PatchAsJsonAsync("/api/v1/admin/directory/config", new UpdateDirectoryConfigRequest(ClientSignIn: mode), TapQueueJson.Options);

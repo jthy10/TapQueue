@@ -16,7 +16,7 @@ public sealed class QueueRulesTests : IAsyncLifetime
     private static readonly byte[] ThreePages = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "three-pages.pdf"));
     private TestServer _server = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _server = await TestServer.StartAsync();
         // A printer that can do colour and both sides, so the queue's own rules are what decide.
@@ -26,7 +26,7 @@ public sealed class QueueRulesTests : IAsyncLifetime
         await printers.ProbeAsync(printers.Find(TestServer.PrinterId)!, CancellationToken.None);
     }
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task<QueueAdminDto> Queue(UpdateQueueRequest request) =>
         await TestServer.ReadAsync<QueueAdminDto>(await _server.Admin.PatchAsJsonAsync($"/api/v1/admin/queues/{TestServer.QueueId}", request, TapQueueJson.Options));

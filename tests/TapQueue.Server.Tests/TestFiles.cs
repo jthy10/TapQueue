@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Data.Sqlite;
 
 namespace TapQueue.Server.Tests;
@@ -32,7 +33,8 @@ public static class TestFiles
 /// <summary>A test of something only Linux has (file modes, symbolic links without admin rights): skipped elsewhere.</summary>
 public sealed class LinuxFactAttribute : FactAttribute
 {
-    public LinuxFactAttribute()
+    public LinuxFactAttribute([CallerFilePath] string? file = null, [CallerLineNumber] int line = -1)
+        : base(file, line)
     {
         if (!OperatingSystem.IsLinux())
             Skip = "Only runs on Linux.";

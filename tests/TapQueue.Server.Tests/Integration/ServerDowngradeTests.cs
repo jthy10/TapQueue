@@ -78,7 +78,7 @@ public sealed class ServerDowngradeTests : IAsyncLifetime
 
     private string RequestFile => Path.Combine(_dir, "update-request");
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         File.WriteAllText(Path.Combine(_dir, "update-server.sh"), "");
         File.WriteAllText(Path.Combine(_dir, "tapqueue-update.path"), "");
@@ -92,7 +92,7 @@ public sealed class ServerDowngradeTests : IAsyncLifetime
         });
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _server.DisposeAsync();
         TestFiles.DeleteDirectory(_dir);

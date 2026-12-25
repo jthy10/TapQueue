@@ -11,7 +11,7 @@ public sealed class UserBulkTests : IAsyncLifetime
 {
     private TestServer _server = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _server = await TestServer.StartAsync();
         await _server.Admin.PostAsJsonAsync("/api/v1/admin/groups", new CreateGroupRequest("staff", "Staff"), TapQueueJson.Options);
@@ -20,7 +20,7 @@ public sealed class UserBulkTests : IAsyncLifetime
         await _server.Admin.PutAsync("/api/v1/admin/groups/staff/members/alice", null);
     }
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task<HttpResponseMessage> Import(string csv, bool apply) =>
         await _server.Admin.PostAsync($"/api/v1/admin/users/import{(apply ? "?apply=true" : "")}", new StringContent(csv, Encoding.UTF8, "text/csv"));

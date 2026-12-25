@@ -12,9 +12,9 @@ public sealed class BackupApiTests : IAsyncLifetime
 {
     private TestServer _server = null!;
 
-    public async Task InitializeAsync() => _server = await TestServer.StartAsync();
+    public async ValueTask InitializeAsync() => _server = await TestServer.StartAsync();
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task<BackupsDto> Status() =>
         (await _server.Admin.GetFromJsonAsync<BackupsDto>("/api/v1/admin/server/backups", TapQueueJson.Options))!;

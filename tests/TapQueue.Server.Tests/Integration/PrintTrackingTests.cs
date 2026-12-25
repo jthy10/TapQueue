@@ -15,14 +15,14 @@ public sealed class PrintTrackingTests : IAsyncLifetime
     private TestServer _server = null!;
     private HttpClient _alice = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _server = await TestServer.StartAsync();
         _alice = await _server.SignInAsync("alice");
         (await _server.Admin.PutAsJsonAsync("/api/v1/admin/users/alice/quota", new QuotaDto(20, QuotaPeriod.Month), TapQueueJson.Options)).EnsureSuccessStatusCode();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         _alice.Dispose();
         await _server.DisposeAsync();

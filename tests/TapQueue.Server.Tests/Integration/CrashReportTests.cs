@@ -10,9 +10,9 @@ public sealed class CrashReportTests : IAsyncLifetime
 {
     private TestServer _server = null!;
 
-    public async Task InitializeAsync() => _server = await TestServer.StartAsync();
+    public async ValueTask InitializeAsync() => _server = await TestServer.StartAsync();
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task<HttpResponseMessage> ReportAsync(string computer, string message, string? platform = ClientPlatform.Windows, string? details = "at Foo()") =>
         await _server.NewClient().PostAsJsonAsync("/api/v1/client/crash",

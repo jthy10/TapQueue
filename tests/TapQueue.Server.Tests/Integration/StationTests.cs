@@ -13,7 +13,7 @@ public sealed class StationTests : IAsyncLifetime
     private TestServer _server = null!;
     private HttpClient _station = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _server = await TestServer.StartAsync();
         var created = await TestServer.ReadAsync<StationTokenResponse>(await _server.Admin.PostAsJsonAsync(
@@ -21,7 +21,7 @@ public sealed class StationTests : IAsyncLifetime
         _station = _server.NewClient(created.Token);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         _station.Dispose();
         await _server.DisposeAsync();

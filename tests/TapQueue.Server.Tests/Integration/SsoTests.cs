@@ -66,7 +66,7 @@ public sealed class SsoTests : IAsyncLifetime
     private readonly FakeIdp _idp = new();
     private TestServer _server = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _server = await TestServer.StartAsync(configureServices: services => services.AddSingleton(new OutboundHttp { Handler = () => _idp }));
         // ada@example.org at the provider is the TapQueue user "ada", a full admin; "alice" just prints.
@@ -77,7 +77,7 @@ public sealed class SsoTests : IAsyncLifetime
             new UpdateSsoRequest(true, Authority, ClientId, "the-secret", Label: "Example", Domain: "example.org"), TapQueueJson.Options));
     }
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private HttpClient Browser() =>
         new(new HttpClientHandler { CookieContainer = new CookieContainer(), AllowAutoRedirect = false }) { BaseAddress = _server.BaseUri };

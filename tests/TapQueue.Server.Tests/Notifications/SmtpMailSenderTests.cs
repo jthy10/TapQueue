@@ -11,8 +11,8 @@ public sealed class SmtpMailSenderTests : IAsyncLifetime
     private readonly FakeSmtpServer _smtp = new();
     private readonly SmtpMailSender _sender = new();
 
-    public Task InitializeAsync() => Task.CompletedTask;
-    public async Task DisposeAsync() => await _smtp.DisposeAsync();
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
+    public async ValueTask DisposeAsync() => await _smtp.DisposeAsync();
 
     private NotificationConfig Config(string security = MailSecurity.StartTls, string username = "alerts@example.org") => new(
         Host: "localhost", Port: _smtp.Port, Security: security, TlsSkipVerify: true, Username: username, Password: "app-password",

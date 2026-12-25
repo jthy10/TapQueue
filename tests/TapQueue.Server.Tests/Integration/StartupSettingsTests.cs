@@ -19,9 +19,9 @@ public sealed class StartupSettingsTests : IAsyncLifetime
     private static Task<TestServer> StartAsync(string authMode = "token") =>
         TestServer.StartAsync(authMode, configure: config => config.Server.Listen = $"127.0.0.1:{FreePort()}");
 
-    public async Task InitializeAsync() => _server = await StartAsync();
+    public async ValueTask InitializeAsync() => _server = await StartAsync();
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private Task<HttpResponseMessage> Patch(UpdateStartupSettingsRequest request) => Patch(_server, request);
 

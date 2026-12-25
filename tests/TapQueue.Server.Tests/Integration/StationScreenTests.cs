@@ -18,7 +18,7 @@ public sealed class StationScreenTests : IAsyncLifetime
     private HttpClient _anyone = null!;
     private string _screen = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         StationScreenApi.Wait = TimeSpan.FromSeconds(3);
         _server = await TestServer.StartAsync();
@@ -31,7 +31,7 @@ public sealed class StationScreenTests : IAsyncLifetime
         _screen = "/api/v1" + link.Path;
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         _station.Dispose();
         _anyone.Dispose();

@@ -10,9 +10,9 @@ public sealed class ServerControlTests : IAsyncLifetime
 {
     private TestServer _server = null!;
 
-    public async Task InitializeAsync() => _server = await TestServer.StartAsync();
+    public async ValueTask InitializeAsync() => _server = await TestServer.StartAsync();
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task<HttpResponseMessage> PatchSettings(UpdateServerSettingsRequest request) =>
         await _server.Admin.PatchAsJsonAsync("/api/v1/admin/server/settings", request, TapQueueJson.Options);

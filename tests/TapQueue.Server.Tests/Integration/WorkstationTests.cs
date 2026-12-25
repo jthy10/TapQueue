@@ -10,9 +10,9 @@ public sealed class WorkstationTests : IAsyncLifetime
 {
     private TestServer _server = null!;
 
-    public async Task InitializeAsync() => _server = await TestServer.StartAsync();
+    public async ValueTask InitializeAsync() => _server = await TestServer.StartAsync();
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task<ClientSetupResponse> CheckIn(string computer = "TEST-PC", string? sha = "aaaa", string? error = null)
     {

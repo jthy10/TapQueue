@@ -14,9 +14,9 @@ public sealed class QuotaTests : IAsyncLifetime
     private static readonly byte[] Uncountable = Encoding.ASCII.GetBytes("%PDF-1.4 test document\n%%EOF\n");
     private TestServer _server = null!;
 
-    public async Task InitializeAsync() => _server = await TestServer.StartAsync();
+    public async ValueTask InitializeAsync() => _server = await TestServer.StartAsync();
 
-    public async Task DisposeAsync() => await _server.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
     private async Task SetUserQuota(string username, int pages, string period = QuotaPeriod.Month) =>
         (await _server.Admin.PutAsJsonAsync($"/api/v1/admin/users/{username}/quota", new QuotaDto(pages, period), TapQueueJson.Options))
