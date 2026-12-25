@@ -11,6 +11,12 @@ breaking changes; they're listed under **Changed** with what to do.
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-25
+
+### Changed
+- Updated the libraries TapQueue is built with (SQLite, directory sign-in and configuration files) to
+  their current versions. Nothing works differently.
+
 ## [0.20.0] - 2026-12-02
 
 ### Added
@@ -615,7 +621,8 @@ First working version.
   readers. A tap releases the user's held jobs to the station's printer.
 - Badge enrollment by an admin (`badges add --last-tap`).
 
-[Unreleased]: https://github.com/jthy10/TapQueue/compare/server-v0.20.0...HEAD
+[Unreleased]: https://github.com/jthy10/TapQueue/compare/server-v0.20.1...HEAD
+[0.20.1]: https://github.com/jthy10/TapQueue/compare/server-v0.20.0...server-v0.20.1
 [0.20.0]: https://github.com/jthy10/TapQueue/compare/server-v0.19.0...server-v0.20.0
 [0.19.0]: https://github.com/jthy10/TapQueue/compare/server-v0.18.0...server-v0.19.0
 [0.18.0]: https://github.com/jthy10/TapQueue/compare/server-v0.17.0...server-v0.18.0

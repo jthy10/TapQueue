@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-25
+
+### Changed
+- Updated the libraries the clients are built with, including Avalonia 12.2 for the Linux tray app,
+  to their current versions. Nothing works differently.
+
 ## [0.20.0] - 2026-12-02
 
 ### Added
@@ -220,7 +226,8 @@ number says what a site runs. This one is 0.17.0; there is no client 0.11 to 0.1
 First working version: a tray app configured by a file that signs in, adds the printer, and shows
 and releases held jobs.
 
-[Unreleased]: https://github.com/jthy10/TapQueue/compare/client-v0.20.0...HEAD
+[Unreleased]: https://github.com/jthy10/TapQueue/compare/client-v0.20.1...HEAD
+[0.20.1]: https://github.com/jthy10/TapQueue/compare/client-v0.20.0...client-v0.20.1
 [0.20.0]: https://github.com/jthy10/TapQueue/compare/client-v0.19.0...client-v0.20.0
 [0.19.0]: https://github.com/jthy10/TapQueue/compare/client-v0.18.0...client-v0.19.0
 [0.18.0]: https://github.com/jthy10/TapQueue/compare/client-v0.17.0...client-v0.18.0
