@@ -16,9 +16,17 @@ sum() { # program name, read from standard input
     printf '%s  %s\n' "$(sha256sum | cut -d' ' -f1)" "$1" >> "$out"
 }
 
+from_zip() { # archive, program name: the program, to standard output
+    if command -v unzip > /dev/null; then
+        unzip -p "$1" "$2"
+    else # Git Bash on GitHub's Windows machines has no unzip; the tar that comes with Windows reads zips
+        "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xOf "$1" "$2"
+    fi
+}
+
 for archive in "$dir"/TapQueue_client_*_win-x64.zip; do
     [ -e "$archive" ] || continue
-    unzip -p "$archive" TapQueueClient.exe | sum TapQueueClient.exe
+    from_zip "$archive" TapQueueClient.exe | sum TapQueueClient.exe
 done
 for archive in "$dir"/TapQueue_client_*_linux-x64.tar.gz; do
     [ -e "$archive" ] || continue
